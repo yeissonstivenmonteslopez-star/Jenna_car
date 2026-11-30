@@ -13,6 +13,7 @@ from .diagnostico import Diagnostico
 from .trabajo import Trabajo
 from .imagen_trabajo import ImagenTrabajo
 from .recibo_detalle import ReciboDetalle
+from .anuncio import Anuncio
 
 __all__ = [
 	'Usuario',
@@ -29,4 +30,5 @@ __all__ = [
 	'ReciboDetalle',
 	'Recibo',
 	'Pago',
+	'Anuncio',
 ]

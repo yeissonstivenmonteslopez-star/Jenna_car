@@ -5,6 +5,7 @@ services:
     rootDir: backend
     plan: starter
     buildCommand: pip install -r requirements.txt
+    preDeployCommand: flask --app app db upgrade
     startCommand: gunicorn --bind 0.0.0.0:$PORT app:app
     healthCheckPath: /api/health/ready
     disk:
