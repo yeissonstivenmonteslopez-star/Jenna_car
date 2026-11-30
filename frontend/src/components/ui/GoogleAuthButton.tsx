@@ -48,7 +48,7 @@ export default function GoogleAuthButton({
       <GoogleLogin
         onSuccess={(response) => { if (!blocked) onSuccess(response) }}
         onError={() => { if (!blocked) onError?.() }}
-        useOneTap={false} ux_mode="popup" use_fedcm_for_button={true}
+        useOneTap={false} ux_mode="popup" use_fedcm_for_button={false}
         theme={variant === 'dark' ? 'filled_black' : 'outline'}
         size="large" text="continue_with" shape="pill"
         logo_alignment="left" width={width}
@@ -67,3 +67,4 @@ export default function GoogleAuthButton({
     <span>{loading ? 'Conectando...' : children}</span>
   </button>
 }
+

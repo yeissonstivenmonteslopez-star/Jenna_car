@@ -1,15 +1,16 @@
 import KeycapAlert from '@/components/ui/KeycapAlert'
-import BackLink from '@/components/BackLink'
 import WorkspaceSummary from '@/components/workspace-summary'
 import QuoteRevision from './QuoteRevision'
 import MechanicPhotoGallery from './MechanicPhotoGallery'
 import { formatCop } from '@/lib/utils'
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { ClipboardList, LogOut, RefreshCw } from 'lucide-react'
+import { ClipboardList, RefreshCw } from 'lucide-react'
 import RepairPublisher from './RepairPublisher'
 import { useNavigate } from 'react-router-dom'
 import { getMe } from '@/features/auth/services/authService'
 import { authHeaders, getApiUrl } from '@/services/apiClient'
+import MechanicNav from '@/components/mechanic-nav'
+import NotificationBell from '@/components/notification-bell'
 
 type Appointment = {
   id: number
@@ -74,6 +75,7 @@ export default function MechanicPanelPage() {
   const [appointments, setAppointments] = useState<Appointment[]>([])
   const [services, setServices] = useState<ServiceOption[]>([])
   const [selectedId, setSelectedId] = useState<number | null>(null)
+  const [selectedWorkId, setSelectedWorkId] = useState('')
   const [detail, setDetail] = useState<MechanicDetail | null>(null)
   const [query, setQuery] = useState('')
   const [diagnosis, setDiagnosis] = useState({ descripcion: '', observaciones: '', solucion_recomendada: '' })
@@ -86,6 +88,7 @@ export default function MechanicPanelPage() {
   const [notice, setNotice] = useState('')
   const [loading, setLoading] = useState(true)
   const [busy, setBusy] = useState(false)
+  const [collapsed, setCollapsed] = useState(() => window.matchMedia('(max-width: 767px)').matches)
 
   const filteredAppointments = useMemo(() => {
     const term = query.trim().toLowerCase()
@@ -125,11 +128,15 @@ export default function MechanicPanelPage() {
     if (!token) return
     setSelectedId(appointmentId)
     setDetail((previous) => previous?.id === appointmentId ? previous : null)
+    setSelectedWorkId('')
     setSelectedOrderId('')
     setError('')
     try {
       const data = await requestData<MechanicDetail>(`/api/mechanic/appointments/${appointmentId}`, token)
       setDetail(data)
+      setSelectedWorkId((current) => data.trabajos.some((work) => String(work.id) === current)
+        ? current
+        : String(data.trabajos[0]?.id ?? ''))
       if (data.ordenes.length === 1) setSelectedOrderId(String(data.ordenes[0]?.id ?? ''))
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : 'No fue posible cargar la cita.')
@@ -207,17 +214,15 @@ export default function MechanicPanelPage() {
 
 
 
-  function signOut() {
-    localStorage.removeItem('jenna_car_token')
-    localStorage.removeItem('jenna_car_user')
-    navigate('/sign-in', { replace: true })
-  }
-
   if (!authorized) return <main className="min-h-screen bg-[#090909] p-8 text-white">Verificando acceso…</main>
 
   return (
+    <div className={`workspace-ui mechanic-workspace admin-workspace ${collapsed ? 'sidebar-is-collapsed' : ''}`}>
+      <a className="workspace-skip" href="#mechanic-content">Ir al contenido</a>
+      <MechanicNav collapsed={collapsed} onToggle={() => setCollapsed((value) => !value)} />
+      <div className="admin-content" id="mechanic-content">
+        <header className="admin-topbar"><span>Panel mecánico / <strong>Mi taller</strong></span><NotificationBell /></header>
     <main className="mechanic-page min-h-screen bg-[#090909] px-5 py-8 text-white sm:px-8 lg:px-10 lg:py-10">
-      <BackLink />
       <div className="mx-auto max-w-7xl">
         <header className="mb-8 flex flex-col gap-5 border-b border-white/10 pb-6 sm:flex-row sm:items-end sm:justify-between">
           <div>
@@ -227,7 +232,6 @@ export default function MechanicPanelPage() {
           </div>
           <div className="flex gap-2">
             <button type="button" disabled={loading} onClick={() => void loadAppointments()} className="inline-flex h-10 items-center gap-2 rounded-md border border-white/15 px-3 text-xs text-white/70 transition hover:border-red-400/50 hover:text-white"><RefreshCw size={14} className={loading ? 'animate-spin' : ''} /> {loading ? 'Actualizando…' : 'Actualizar'}</button>
-            <button type="button" onClick={signOut} className="inline-flex h-10 items-center gap-2 rounded-md border border-white/15 px-3 text-xs text-white/70 transition hover:border-red-400/50 hover:text-white"><LogOut size={14} /> Salir</button>
           </div>
         </header>
 
@@ -293,13 +297,16 @@ export default function MechanicPanelPage() {
                         <p className="text-sm text-white/65">{!detail.diagnosticos.length ? 'Primero guarda el diagnóstico y registra un trabajo para adjuntar las fotos del vehículo.' : !detail.ordenes.length ? 'Solicita a administración una orden activa y registra el trabajo para adjuntar fotografías.' : 'Registra el trabajo en «Proponer trabajo y cotización» para adjuntar sus fotografías.'}</p>
                         <button type="button" disabled className="justify-self-start rounded bg-red-600 px-4 py-3 text-sm text-white disabled:opacity-45">Seleccionar fotografías</button>
                       </div>}
-                      {detail.trabajos.map((work) => (
-                        <article key={work.id} className="border-b border-white/10 py-4">
-                          <p className="text-sm text-white">{work.descripcion}</p>
-                          <p className="mt-1 text-xs text-white/45">{work.estado} · {work.cantidad} un. · {formatCop(work.subtotal)}</p>
+                      {detail.trabajos.length > 0 && <div className="border-b border-white/10 py-4">
+                        <p className="text-sm text-white">{detail.trabajos.length === 1 ? '1 trabajo registrado' : `${detail.trabajos.length} trabajos registrados`}</p>
+                        <p className="mt-1 text-xs text-white/45">Elige un trabajo para consultar o publicar su avance.</p>
+                        <select aria-label="Trabajo para publicar avance" value={selectedWorkId} onChange={(event) => setSelectedWorkId(event.target.value)} className="mt-3 h-11 w-full rounded-md border border-white/10 bg-[#111] px-3 text-sm text-white outline-none focus:border-red-500/60">
+                          {detail.trabajos.map((work) => <option key={work.id} value={String(work.id)}>{work.descripcion} · {work.estado} · {work.cantidad} un. · {formatCop(work.subtotal)}</option>)}
+                        </select>
+                        {detail.trabajos.filter((work) => String(work.id) === selectedWorkId).map((work) => <article key={work.id}>
                           <RepairPublisher work={work} token={token} onSaved={() => loadDetail(detail.id)} />
-                        </article>
-                      ))}
+                        </article>)}
+                      </div>}
                     </section>
 
                 {detail.ordenes.filter((order) => order.estado_aprobacion === 'rechazado').map((order) => <QuoteRevision key={order.id} order={order} token={token} onSaved={() => loadDetail(detail.id)} />)}
@@ -366,6 +373,7 @@ export default function MechanicPanelPage() {
           </section>
         </div>
       </div>
-    </main>
+    </main></div></div>
   )
 }
+
