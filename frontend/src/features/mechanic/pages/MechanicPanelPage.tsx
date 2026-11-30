@@ -217,7 +217,7 @@ export default function MechanicPanelPage() {
   if (!authorized) return <main className="min-h-screen bg-[#090909] p-8 text-white">Verificando acceso…</main>
 
   return (
-    <div className={`workspace-ui mechanic-workspace admin-workspace ${collapsed ? 'sidebar-is-collapsed' : ''}`}>
+    <div className={`mechanic-workspace admin-workspace ${collapsed ? 'sidebar-is-collapsed' : ''}`}>
       <a className="workspace-skip" href="#mechanic-content">Ir al contenido</a>
       <MechanicNav collapsed={collapsed} onToggle={() => setCollapsed((value) => !value)} />
       <div className="admin-content" id="mechanic-content">
