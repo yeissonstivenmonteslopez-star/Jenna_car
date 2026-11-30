@@ -6,6 +6,7 @@ qué blueprints se registran y qué rutas administrativas se conectan.
 
 from .routes.convenios import convenios_bp
 from .routes.auth import auth_bp
+from .routes.anuncios import anuncios_bp, admin_anuncios, guardar_anuncios_admin
 from .routes.citas import admin_cita_detalle, admin_citas, actualizar_estado_cita, citas_bp, crear_cita_admin
 from .routes.clientes import clientes_bp
 from .routes.dashboard import admin_dashboard
@@ -33,10 +34,13 @@ BLUEPRINT_REGISTRATIONS = [
     (ordenes_bp, '/api/ordenes'),
     (usuarios_bp, '/api/usuarios'),
     (health_bp, '/api/health'),
+    (anuncios_bp, '/api/anuncios'),
 ]
 
 
 ADMIN_ROUTES = [
+    ('/api/admin/anuncios', admin_anuncios, 'admin_anuncios', None),
+    ('/api/admin/anuncios', guardar_anuncios_admin, 'guardar_anuncios_admin', ['PUT']),
     ('/api/admin/servicios', admin_servicios, 'admin_servicios', None),
     ('/api/admin/servicios/<int:servicio_id>', admin_servicio_detalle, 'admin_servicio_detalle', None),
     ('/api/admin/vehiculos', admin_vehiculos, 'admin_vehiculos', None),
