@@ -10,6 +10,7 @@ import { Gallery } from '@/components/gallery'
 import { getVehiculos, createVehiculo } from '@/features/vehiculos/services/vehiculosService'
 import { getServices } from '@/features/servicios/services/serviciosService'
 import { createCita, getHorasDisponibles } from '@/features/citas/services/citasService'
+import { getAnuncios, type Anuncio } from '@/features/anuncios/anunciosService'
 
 const services = [
   { icon: Wrench, title: 'Mantenimiento', text: 'Revisiones precisas para que tu vehículo siempre esté a punto.', backTitle: 'Diagnóstico', backText: 'Tecnología avanzada para anticiparnos a cada problema.' },
@@ -55,6 +56,12 @@ export default function Page() {
     if (sectionId) document.getElementById(sectionId)?.scrollIntoView()
   }, [])
 
+  useEffect(() => {
+    let active = true
+    getAnuncios().then(({ data }) => { if (active) setAnuncios(data) }).catch(() => {})
+    return () => { active = false }
+  }, [])
+
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [bookingOpen, setBookingOpen] = useState(false)
   const agenda = useAppointmentCalendar(bookingOpen)
@@ -66,6 +73,8 @@ export default function Page() {
   const [bookingSaving, setBookingSaving] = useState(false)
   const [showNewVehicleForm, setShowNewVehicleForm] = useState(false)
   const [flippedServices, setFlippedServices] = useState<Record<string, boolean>>({})
+  const [anuncios, setAnuncios] = useState<Anuncio[]>([])
+  const [currentAnnouncement, setCurrentAnnouncement] = useState(0)
   const [appointmentDate, setAppointmentDate] = useState('')
   const [appointmentTime, setAppointmentTime] = useState('')
   const [availableSlots, setAvailableSlots] = useState<string[]>([])
@@ -231,6 +240,7 @@ async function loadBookingOptions() {
         </div>
       </section>
 
+      {anuncios.length > 0 && <section aria-label="Anuncios" aria-roledescription="carrusel" className="bg-[#f4eee7] px-5 py-3 sm:px-6"><div className="mx-auto flex max-w-7xl items-center gap-3"><p className="hidden shrink-0 text-[9px] font-semibold uppercase tracking-[0.2em] text-accent sm:block">Novedades</p><div className="flex min-w-0 flex-1 items-center gap-3" aria-live="polite"><img src={anuncios[currentAnnouncement]?.imagen || '/jenna-car-hero.png'} alt="" className="h-10 w-14 shrink-0 rounded object-cover sm:h-11 sm:w-16" /><div key={anuncios[currentAnnouncement]?.titulo} className="min-w-0 flex-1"><p className="truncate text-xs font-semibold text-[#26211d]">{anuncios[currentAnnouncement]?.titulo}</p><p className="truncate text-[11px] leading-4 text-[#746b64]">{anuncios[currentAnnouncement]?.texto}</p></div></div>{anuncios.length > 1 && <div className="flex shrink-0 items-center gap-2"><button type="button" onClick={() => setCurrentAnnouncement((index) => (index - 1 + anuncios.length) % anuncios.length)} className="px-1 text-sm text-[#746b64] hover:text-accent" aria-label="Anuncio anterior">‹</button><span className="text-[10px] tabular-nums text-[#746b64]" aria-label={`Anuncio ${currentAnnouncement + 1} de ${anuncios.length}`}>{currentAnnouncement + 1}/{anuncios.length}</span><button type="button" onClick={() => setCurrentAnnouncement((index) => (index + 1) % anuncios.length)} className="px-1 text-sm text-[#746b64] hover:text-accent" aria-label="Anuncio siguiente">›</button></div>}</div></section>}
       <section tabIndex={-1} id="servicios" className="bg-secondary px-6 py-24 lg:px-10 lg:py-32"><div className="mx-auto max-w-7xl"><div className="flex flex-col justify-between gap-8 lg:flex-row lg:items-end"><div><p className="mb-4 text-[10px] font-semibold uppercase tracking-[0.3em] text-accent">Lo que hacemos</p><h2 className="max-w-xl font-serif text-4xl leading-tight tracking-tight text-secondary-foreground sm:text-6xl">Nuestra filosofía.<br /><span className="text-muted-foreground">Cuidar cada detalle.</span></h2></div></div><div className="mt-20 grid gap-5 md:grid-cols-2">{services.map((service) => { const Icon = service.icon; const isFlipped = !!flippedServices[service.title]; return <button key={service.title} type="button" onClick={() => setFlippedServices((current) => ({ ...current, [service.title]: !current[service.title] }))} className="group relative h-[260px] cursor-pointer text-left [perspective:1200px]" aria-label={`Ver detalle de ${service.title}`}><div className={`relative h-full w-full rounded-[24px] border border-[#d7c5af] bg-[#f7f1ea] shadow-[0_12px_28px_rgba(28,21,18,0.06)] transition-transform duration-700 [transform-style:preserve-3d] ${isFlipped ? '[transform:rotateY(180deg)]' : ''}`}><div className="absolute inset-0 flex h-full flex-col justify-between rounded-[24px] bg-[#f7f1ea] p-8 [backface-visibility:hidden]"><div><Icon size={26} strokeWidth={1.2} className="text-accent" /><h3 className="mt-14 font-serif text-2xl text-secondary-foreground">{service.title}</h3><p className="mt-4 text-sm leading-7 text-muted-foreground">{service.text}</p></div><span className="inline-flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-secondary-foreground">Toca para girar <ArrowUpRight size={14} className="text-accent" /></span></div><div className="absolute inset-0 flex h-full flex-col justify-between rounded-[24px] bg-[#efe3d5] p-8 [backface-visibility:hidden] [transform:rotateY(180deg)]"><div><p className="text-[10px] font-semibold uppercase tracking-[0.28em] text-accent">Detalle</p><h3 className="mt-8 font-serif text-2xl text-secondary-foreground">{service.backTitle}</h3><p className="mt-4 text-sm leading-7 text-secondary-foreground/75">{service.backText}</p></div><span className="inline-flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-secondary-foreground">Volver <ArrowUpRight size={14} className="text-accent" /></span></div></div></button> })}</div></div></section>
 
 

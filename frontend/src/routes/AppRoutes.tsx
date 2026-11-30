@@ -22,6 +22,7 @@ import Profile from '@/features/usuarios/pages/ProfilePage'
 import Register from '@/features/auth/pages/RegisterPage'
 import ResetPassword from '@/features/auth/pages/ResetPasswordPage'
 import SignIn from '@/features/auth/pages/SignInPage'
+import AdminAnunciosPage from '@/features/anuncios/pages/AdminAnunciosPage'
 import ConvenioUnavailablePage from '@/features/convenios/ConvenioUnavailablePage'
 
 export default function AppRoutes() {
@@ -44,6 +45,7 @@ export default function AppRoutes() {
       <Route path="/admin" element={<AdminLayout />}>
         <Route index element={<Navigate to="dashboard" replace />} />
         <Route path="dashboard" element={<AdminDashboard />} />
+        <Route path="anuncios" element={<AdminAnunciosPage />} />
         <Route path="citas" element={<AdminCitas />} />
         <Route path="notificaciones" element={<AdminNotificaciones />} />
         <Route path="orders" element={<AdminOrders />} />
