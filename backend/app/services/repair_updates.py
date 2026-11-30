@@ -35,6 +35,8 @@ def deliver(notification_id, mechanic):
     from ..models import Usuario
     customer = db.session.get(Usuario, notification.usuario_id)
     origin = current_app.config['CORS_ORIGINS'][0].rstrip('/')
+    tracking_path = notification.link if (notification.link or '').startswith('/mis-reparaciones') else '/mis-reparaciones'
+    tracking_url = f'{origin}{tracking_path}'
     images = []
     gallery = ''
     # Persist exact publication image IDs in the existing notification link so
@@ -60,9 +62,11 @@ def deliver(notification_id, mechanic):
     <p style="white-space:pre-wrap">{escape(notification.mensaje)}</p>
     <p>Publicado: {escape(str(notification.created_at))} UTC</p>
     {gallery}
-    <p><a style="color:#b52d2d" href="{escape(origin, quote=True)}/mis-reparaciones">Ver el seguimiento de mi vehículo</a></p></div>'''
+    <p><a style="display:inline-block;padding:12px 18px;background:#b52d2d;color:#ffffff;text-decoration:none;border-radius:6px" href="{escape(tracking_url, quote=True)}">Ver los avances de mi vehículo</a></p></div>'''
     current_app.logger.info('Intento de correo de avance %s', notification.id)
-    sent = enviar_correo_async(customer.email, 'Avance de tu vehículo | Jenna Car', html, images)
+    mechanic_email = (mechanic.email or '').strip()
+    copies = [mechanic_email] if mechanic_email and mechanic_email.casefold() != customer.email.casefold() else []
+    sent = enviar_correo_async(customer.email, 'Avance de tu vehículo | Jenna Car', html, images, copies)
     if sent:
         notification.tipo = 'avance_correo_enviado'
         db.session.commit()
@@ -142,3 +146,4 @@ def publish(user, work_id, payload, files=()):
         current_app.logger.exception('El avance se guardó; su correo sigue pendiente')
         mail = {'correo_enviado': False, 'notificacion_id': notification_id}
     return {'trabajo': trabajo_to_dict(work), **(mail or {})}, None, 201
+

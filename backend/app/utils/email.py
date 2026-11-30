@@ -60,12 +60,14 @@ def correo_configurado():
         return False
 
 
-def _crear_mensaje(destinatario, asunto, mensaje_html, remitente, imagenes=()):
+def _crear_mensaje(destinatario, asunto, mensaje_html, remitente, imagenes=(), copia_oculta=()):
     """Construye el mensaje común, con logo e imágenes CID para todos los proveedores."""
     msg = EmailMessage()
     msg['Subject'] = asunto
     msg['From'] = remitente
     msg['To'] = destinatario
+    if copia_oculta:
+        msg['Bcc'] = ', '.join(copia_oculta)
     msg.set_content('Abre este mensaje en un cliente compatible con HTML para consultar su contenido.')
     msg.add_alternative(branded_html(asunto, mensaje_html), subtype='html')
     html_part = msg.get_payload()[-1]
@@ -78,7 +80,7 @@ def _crear_mensaje(destinatario, asunto, mensaje_html, remitente, imagenes=()):
     return msg
 
 
-def enviar_correo_async(destinatario, asunto, mensaje_html, imagenes=()):
+def enviar_correo_async(destinatario, asunto, mensaje_html, imagenes=(), copia_oculta=()):
     """Deliver synchronously by HTTPS API or SMTP; report provider acceptance."""
     if not correo_configurado():
         logger.error('Configuración SMTP incompleta o inválida')
@@ -104,7 +106,7 @@ def enviar_correo_async(destinatario, asunto, mensaje_html, imagenes=()):
             with urllib.request.urlopen(token_request, timeout=15) as response:
                 access_token = json.loads(response.read().decode('utf-8'))['access_token']
 
-            msg = _crear_mensaje(destinatario, asunto, mensaje_html, gmail_api_sender, imagenes)
+            msg = _crear_mensaje(destinatario, asunto, mensaje_html, gmail_api_sender, imagenes, copia_oculta)
             mime_bytes = msg.as_bytes()
             gmail_request = urllib.request.Request(
                 'https://gmail.googleapis.com/gmail/v1/users/me/messages/send',
@@ -129,14 +131,17 @@ def enviar_correo_async(destinatario, asunto, mensaje_html, imagenes=()):
             logger.error('Fallo al enviar correo por Gmail API: %s', error)
             return False
     if settings['resend_api_key']:
+        payload = {
+            'from': settings['sender'],
+            'to': [destinatario],
+            'subject': asunto,
+            'html': html,
+        }
+        if copia_oculta:
+            payload['bcc'] = list(copia_oculta)
         request = urllib.request.Request(
             'https://api.resend.com/emails',
-            data=json.dumps({
-                'from': settings['sender'],
-                'to': [destinatario],
-                'subject': asunto,
-                'html': html,
-            }).encode('utf-8'),
+            data=json.dumps(payload).encode('utf-8'),
             headers={
                 'Authorization': f"Bearer {settings['resend_api_key']}",
                 'Content-Type': 'application/json',
@@ -170,7 +175,7 @@ def enviar_correo_async(destinatario, asunto, mensaje_html, imagenes=()):
             ', '.join(missing) if missing else 'ninguna; verifica que Render haya desplegado la versión más reciente',
         )
         return False
-    msg = _crear_mensaje(destinatario, asunto, mensaje_html, settings['sender'], imagenes)
+    msg = _crear_mensaje(destinatario, asunto, mensaje_html, settings['sender'], imagenes, copia_oculta)
     try:
         context = ssl.create_default_context()
         modes = [(settings['port'], settings['ssl'], settings['tls'])]
@@ -203,3 +208,4 @@ def enviar_correo(destinatario, asunto, mensaje_html):
     thread = threading.Thread(target=enviar_correo_async, args=(destinatario, asunto, mensaje_html), daemon=True)
     thread.start()
     return True
+
