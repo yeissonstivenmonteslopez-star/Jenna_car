@@ -17,7 +17,8 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
   const menuRef = useRef<HTMLDivElement | null>(null)
 
   const authRoutes = ['/sign-in', '/login', '/register', '/forgot-password', '/reset-password']
-  const shouldShowAuthButton = mounted && !user && !authRoutes.includes(pathname || '/')
+  const workspaceSidebarOwnsNavigation = pathname.startsWith('/admin') || pathname === '/mechanic'
+  const shouldShowAuthButton = mounted && !user && !authRoutes.includes(pathname || '/') && !workspaceSidebarOwnsNavigation
   const shouldShowUserMenu = mounted && user && pathname === '/'
 
   useEffect(() => {
@@ -106,3 +107,4 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
     </>
   )
 }
+
