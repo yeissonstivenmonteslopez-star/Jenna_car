@@ -157,6 +157,7 @@
 .workspace-ui[data-theme='dark'] input, .workspace-ui[data-theme='dark'] select,
 .workspace-ui[data-theme='dark'] textarea { color-scheme: dark !important; }
 .workspace-ui .workspace-theme-toggle { z-index: 45; }
+.workspace-ui .workspace-theme-toggle-internal { position: fixed; top: auto; right: 22px; bottom: 22px; }
 .workspace-ui main { padding-bottom: 90px; }
 
 /* Private profile: identity header and a personal activity feed. */
@@ -285,6 +286,7 @@
 .workspace-ui .workspace-theme-toggle { position: absolute; top: 18px; bottom: auto; right: 24px; }
 @media(max-width:767px) {
  .workspace-ui .workspace-theme-toggle { top: 20px; right: 18px; }
+ .workspace-ui .workspace-theme-toggle-internal { top: auto; right: 16px; bottom: 16px; }
 }
 
 /* Comfortable, consistent private workspace surfaces. */
@@ -457,3 +459,4 @@
 }
 .fleet-agenda .appointment-time.is-selected { background: #155778; border-color: #80d9f6; }
 .fleet-agenda .appointment-time:focus-visible { outline: 2px solid #80d9f6; outline-offset: 2px; }
+

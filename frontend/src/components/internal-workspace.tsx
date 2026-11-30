@@ -22,7 +22,7 @@ export default function InternalWorkspace({ children, role }: { children: ReactN
   })
   useEffect(() => { try { localStorage.setItem('jenna_car_theme', theme) } catch { /* Preference remains available for this session. */ } }, [theme])
   return <div className="workspace-ui" data-theme={theme}>
-    {!mechanicPanel && !pathname.startsWith('/admin') && <label className="theme-switch workspace-theme-toggle" title={theme === 'dark' ? 'Activar modo claro' : 'Activar modo oscuro'}>
+    <label className={`theme-switch workspace-theme-toggle ${(mechanicPanel || pathname.startsWith('/admin')) ? 'workspace-theme-toggle-internal' : ''}`} title={theme === 'dark' ? 'Activar modo claro' : 'Activar modo oscuro'}>
       <input type="checkbox" role="switch" aria-label="Modo oscuro" checked={theme === 'dark'} onChange={() => setTheme((value) => value === 'light' ? 'dark' : 'light')} />
       <div className="theme-slider" aria-hidden="true">
         <div className="sun-moon">
@@ -32,7 +32,7 @@ export default function InternalWorkspace({ children, role }: { children: ReactN
         {[1, 2, 3, 4, 5, 6].map((number) => <i key={number} className={`${number < 4 ? 'cloud-light' : 'cloud-dark'} cloud-${number}`} />)}
         <div className="stars">{[1, 2, 3, 4].map((number) => <svg key={number} className={`star star-${number}`} viewBox="0 0 16 16"><path d="M8 0 10 6 16 8 10 10 8 16 6 10 0 8 6 6Z" fill="currentColor" /></svg>)}</div>
       </div>
-    </label>}
+    </label>
     {!pathname.startsWith('/admin') && !mechanicPanel && <header className="workspace-header">
       <div className="workspace-header-top"><a href="/" className="workspace-brand" aria-label="Jenna Car, inicio"><CompanyLogo /></a><div className="workspace-header-notifications"><NotificationBell /></div></div>
       <nav aria-label="Mi cuenta" className="workspace-account-nav">
