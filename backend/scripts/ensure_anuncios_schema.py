@@ -4,6 +4,11 @@ Render's free plan does not run pre-deploy commands. This narrowly scoped,
 idempotent bootstrap lets the service add its own table without replaying the
 legacy migration chain against an already populated database.
 """
+from pathlib import Path
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
 from sqlalchemy import inspect
 
 from app import create_app
